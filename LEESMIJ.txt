@@ -1,0 +1,19 @@
+AltijdKerst SMP website
+========================
+
+Bestanden:
+- index.html
+- style.css
+- script.js
+
+Upload alle drie bestanden naar de hoofdmap (document root / public_html) van je STRATO-webhosting.
+Open daarna https://altijdkerstsmp.nl
+
+Serveradres staat ingesteld op: mc.altijdkerstsmp.nl
+
+Nog aan te passen:
+- Voeg je echte Discord-uitnodigingslink toe zodra je die hebt.
+- De Supporter Shop-sectie is voorlopig een 'binnenkort beschikbaar'-blok.
+- Controleer de regels en pas ze aan als dit niet jullie definitieve serverregels zijn.
+
+De website gebruikt Google Fonts via internet; zonder internetverbinding valt hij terug op standaardlettertypes.
