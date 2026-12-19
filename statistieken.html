@@ -13,20 +13,29 @@
 <body>
   <header class="top"><a href="index.html">❄ ALTIJDKERST <small>SMP</small></a><a class="back" href="index.html">← Terug naar website</a></header>
   <main>
-    <div class="heading"><span>ALTIJDKERST SMP</span><h1>Serverstatistieken</h1><p>Bekijk de actuele status en activiteit van onze Minecraft-server.</p></div>
+    <div class="heading"><span>ALTIJDKERST SMP</span><h1>Serverstatistieken</h1><p>Live status en historische activiteit van onze Minecraft-server.</p></div>
     <section class="stats-grid">
       <article class="stat"><span>SERVERSTATUS</span><strong id="status">Laden…</strong><small id="address">mc.altijdkerstsmp.nl</small></article>
-      <article class="stat"><span>SPELERS ONLINE</span><strong id="players">—</strong><small id="player-detail">Actuele meting</small></article>
-      <article class="stat"><span>MAX. SPELERS</span><strong id="max-players">—</strong><small>Servercapaciteit volgens statusbron</small></article>
-      <article class="stat"><span>MINECRAFT-VERSIE</span><strong id="version">—</strong><small id="checked">Nog niet bijgewerkt</small></article>
+      <article class="stat"><span>SPELERS ONLINE</span><strong id="players">—</strong><small id="player-detail">Laatste meting</small></article>
+      <article class="stat"><span>UPTIME VANDAAG</span><strong id="uptime-today">—</strong><small id="uptime-detail">Metingen worden verzameld</small></article>
+      <article class="stat"><span>STORINGEN (30 DAGEN)</span><strong id="outage-count">—</strong><small id="last-check">Laatste controle: —</small></article>
     </section>
     <section class="panel">
-      <div class="panel-head"><div><span>LIVE ACTIVITEIT</span><h2>Spelers online</h2></div><span class="live"><i></i> LIVE</span></div>
-      <div class="chart-wrap"><div class="chart-labels"><span id="chart-max">0 spelers</span><span>Metingen sinds openen</span></div><div id="chart" class="chart" aria-label="Grafiek van recente spelersmetingen"></div></div>
-      <p class="note">Deze grafiek verzamelt metingen zolang deze pagina openstaat. Historische gegevens van eerdere dagen zijn nog niet beschikbaar.</p>
+      <div class="panel-head"><div><span>VANDAAG</span><h2>Spelers per uur</h2></div><span class="live"><i></i> LIVE METINGEN</span></div>
+      <div class="chart-wrap"><div class="chart-labels"><span>Gemiddeld aantal spelers</span><span id="today-count">0 metingen</span></div><div id="today-chart" class="chart"></div><div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div></div>
+      <p class="note">Metingen worden automatisch elke 5 minuten verzameld. De grafiek toont gemiddelden per uur vanaf het begin van de monitoring vandaag.</p>
     </section>
-    <section class="panel outage"><div><span>HISTORISCHE GEGEVENS</span><h2>Uptime & storingen</h2><p>Deze gegevens worden nog niet bijgehouden. Hiervoor is een aparte monitoring- of serverplugin nodig.</p></div><span class="pending">BINNENKORT</span></section>
-    <p class="foot">Automatische update elke 60 seconden · Status geleverd door een externe Minecraft-statusdienst.</p>
+    <section class="panel">
+      <div class="panel-head"><div><span>AFGELOPEN 30 DAGEN</span><h2>Uptime per dag</h2></div><span class="live">HISTORIE</span></div>
+      <div id="uptime-chart" class="uptime-chart"></div>
+      <div class="legend"><span><i class="good"></i> Online</span><span><i class="bad"></i> Storing gemeten</span><span><i class="empty"></i> Geen metingen</span></div>
+      <p class="note">Uptime wordt berekend op basis van de uitgevoerde controles. Een lege dag betekent dat er nog geen meetgegevens zijn.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><span>GESIGNALEERDE ONDERBREKINGEN</span><h2>Laatste storingen</h2></div></div>
+      <div id="outage-list" class="outage-list"><p class="muted">Nog geen meetgegevens.</p></div>
+    </section>
+    <p class="foot">Automatische controle elke 5 minuten via GitHub Actions · Tijdzone: Nederland · <span id="updated">Gegevens laden…</span></p>
   </main>
   <script src="stats.js"></script>
 </body>
