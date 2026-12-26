@@ -1,4 +1,5 @@
 const DATA_URL = "https://raw.githubusercontent.com/diddyclicker/AltijdKerstSMP-Website/main/stats-data.json";
+const NAMES_URL = DATA_URL.replace("stats-data.json","storingen.json");
 const $ = id => document.getElementById(id);
 const zone = "Europe/Amsterdam";
 const fmt = value => new Intl.DateTimeFormat("nl-NL",{timeZone:zone,dateStyle:"short",timeStyle:"short"}).format(new Date(value));
@@ -40,6 +41,31 @@ function renderUptime(samples) {
   $("uptime-today").textContent=todayUptime===null?"—":todayUptime.toFixed(1)+"%";
   $("uptime-detail").textContent=todayUptime===null?"Nog geen metingen vandaag":"Op basis van "+samples.filter(s=>dayKey(new Date(s.time))===dayKey(now)).length+" controles";
 }
+// Maakt van "25-12-2026 21:57" een sorteerbaar getal (202612252157)
+function timeKey(text) {
+  const m=String(text||"").match(/(\d{1,2})-(\d{1,2})-(\d{4})\D+(\d{1,2}):(\d{2})/);
+  return m?m[3]+[m[2],m[1],m[4],m[5]].map(v=>v.padStart(2,"0")).join(""):null;
+}
+// Voegt jouw namen uit storingen.json samen met de automatisch gemeten storingen
+function mergeOutages(auto, own) {
+  const events=auto.map(e=>({key:timeKey(fmt(e.start)),from:fmt(e.start),to:e.end?fmt(e.end):"",name:""}));
+  const limit=timeKey(fmt(Date.now()-30*864e5));
+  own.forEach(o=>{
+    const key=timeKey(o.start);
+    if(!key)return;
+    const match=events.find(e=>e.key===key);
+    if(match){match.name=o.naam||"";return;}
+    if(key>=limit)events.push({key,from:o.start,to:o.einde||"",name:o.naam||""});
+  });
+  return events.sort((a,b)=>a.key.localeCompare(b.key));
+}
+async function loadNames() {
+  try{
+    const response=await fetch(NAMES_URL+"?v="+Date.now(),{cache:"no-store"});
+    const list=response.ok?await response.json():[];
+    return Array.isArray(list)?list:[];
+  }catch(error){console.warn("storingen.json bevat een fout",error);return [];}
+}
 function renderOutages(events) {
   const list=$("outage-list");list.replaceChildren();
   $("outage-count").textContent=events.length;
@@ -48,8 +74,8 @@ function renderOutages(events) {
     const item=document.createElement("div");item.className="outage-item";
     const dot=document.createElement("i");dot.className="outage-dot";
     const details=document.createElement("div");details.className="outage-details";
-    const title=document.createElement("strong");title.textContent=event.end?"Server was tijdelijk offline":"Server is momenteel offline";
-    const time=document.createElement("span");time.textContent=fmt(event.start)+(event.end?" – "+fmt(event.end):" – Nog bezig");
+    const title=document.createElement("strong");title.textContent=event.name||(event.to?"Server was tijdelijk offline":"Server is momenteel offline");
+    const time=document.createElement("span");time.textContent=event.from+(event.to?" – "+event.to:" – Nog bezig");
     details.append(title,time);item.append(dot,details);list.appendChild(item);
   });
 }
@@ -64,7 +90,7 @@ async function refresh(){
     $("player-detail").textContent=last.online?(last.players===1?"1 speler speelt mee":last.players+" spelers spelen mee"):"Server niet bereikbaar";
     $("last-check").textContent="Laatste controle: "+fmt(last.time);
     $("updated").textContent="Data bijgewerkt: "+fmt(data.updatedAt||last.time);
-    renderToday(samples);renderUptime(samples);renderOutages(data.outages||[]);
+    renderToday(samples);renderUptime(samples);renderOutages(mergeOutages(data.outages||[],await loadNames()));
   }catch(error){$("status").textContent="Data niet bereikbaar";$("status").style.color="#e5bd70";$("player-detail").textContent="Probeer het later opnieuw";$("updated").textContent=error.message;}
 }
 refresh();setInterval(refresh,60000);
